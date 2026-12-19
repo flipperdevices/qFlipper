@@ -41,10 +41,34 @@ Item {
     }
 
     width: baseWidth
-    height: baseHeight
+    height: {
+        if(!App.phoneMode) {
+            return baseHeight;
+        }
 
-    x: shadowSize
-    y: shadowSize - shadowOffset
+        const win = Window.window;
+        return win ? Math.round(win.height / scale) - shadowSize * 2 : baseHeight;
+    }
+
+    transformOrigin: Item.TopLeft
+    scale: {
+        if(!App.phoneMode) {
+            return 1;
+        }
+
+        const win = Window.window;
+
+        if(!win) {
+            return 1;
+        }
+
+        const w = win.width / (baseWidth + shadowSize * 2);
+        const h = win.height / (baseHeight + shadowSize * 2);
+        return Math.min(w, h);
+    }
+
+    x: App.phoneMode ? 0 : shadowSize
+    y: App.phoneMode ? 0 : shadowSize - shadowOffset
 
     Pf.Menu {
         Pf.MenuItem {
@@ -92,13 +116,13 @@ Item {
     ConfirmationDialog {
         id: confirmationDialog
         radius: bg.radius
-        parent: bg
+        parent: mainWindow.Overlay.overlay
     }
 
     SelfUpdateDialog {
         id: selfUpdateDialog
         radius: bg.radius
-        parent: bg
+        parent: mainWindow.Overlay.overlay
     }
 
     WindowShadow {
@@ -131,6 +155,10 @@ Item {
 
     WindowControls {
         id: windowControls
+
+        // The compositor provides window decorations in phone mode
+        visible: !App.phoneMode
+
         closeEnabled: Backend.backendState <= ApplicationBackend.ScreenStreaming ||
                       Backend.backendState >= ApplicationBackend.Finished
 
@@ -148,10 +176,14 @@ Item {
         id: mainContent
 
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 38
+        y: App.phoneMode ? 10 : 38
 
         width: 800 + border.width * 2
-        height: 390 + border.width * 2
+
+        height: App.phoneMode ?
+                    mainWindow.height - mainContent.y - footerLayour.height - 55 -
+                        (logButton.checked ? 314 : 0) :
+                    390 + border.width * 2
 
         TextLabel {
             id: versionLabel
@@ -257,6 +289,12 @@ Item {
             onCheckedChanged: {
                 Logger.errorCount = 0;
 
+                if(App.phoneMode) {
+                    // No window resize animation in phone mode
+                    logView.visible = checked;
+                    return;
+                }
+
                 if(checked) {
                     if(!logCollapse.running) {
                         logExpand.start();
@@ -283,15 +321,19 @@ Item {
 
     TextView {
         id: logView
-        visible: height > 0
+        visible: App.phoneMode ? logButton.checked : height > 0
 
         anchors.top: footerLayour.bottom
         anchors.left: mainContent.left
         anchors.right: mainContent.right
-        anchors.bottom: parent.bottom
+
+        // Phone mode: fixed-height drawer instead of a resizable window area
+        anchors.bottom: App.phoneMode ? undefined : parent.bottom
 
         anchors.topMargin: 14
         anchors.bottomMargin: 28
+
+        height: App.phoneMode ? (logButton.checked ? 300 : 0) : undefined
 
         content.textFormat: TextArea.RichText
         content.text: Logger.logText
@@ -325,7 +367,7 @@ Item {
         width: parent.width
         height: 28
 
-        visible: logView.visible && !logCollapse.running && !logExpand.running
+        visible: !App.phoneMode && logView.visible && !logCollapse.running && !logExpand.running
         cursorShape: Qt.SizeVerCursor
 
         anchors.bottom: parent.bottom
