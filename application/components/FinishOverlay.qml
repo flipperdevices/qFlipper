@@ -25,12 +25,16 @@ AbstractOverlay {
         text: qsTr("Success!")
     }
 
-    RowLayout {
+    // Phone mode (portrait): stack the info box below the device graphic
+    GridLayout {
         visible: Backend.backendState === ApplicationBackend.ErrorOccured
 
         anchors.fill: parent
         anchors.margins: 36
         anchors.leftMargin: 0
+
+        flow: App.phoneMode ? GridLayout.TopToBottom : GridLayout.LeftToRight
+        columns: 2
 
         ColumnLayout {
             Layout.fillWidth: true
@@ -116,7 +120,8 @@ AbstractOverlay {
         }
 
         TextBox {
-            Layout.preferredWidth: 335
+            Layout.preferredWidth: App.phoneMode ? 0 : 335
+            Layout.fillWidth: App.phoneMode
             Layout.alignment: Qt.AlignVCenter
 
             style: ErrorStrings.errorStyle
