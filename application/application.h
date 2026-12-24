@@ -20,6 +20,7 @@ class Application : public QtSingleApplication
     Q_PROPERTY(ApplicationUpdater* updater READ updater CONSTANT)
 
     Q_PROPERTY(bool isDeveloperMode READ isDeveloperMode CONSTANT)
+    Q_PROPERTY(bool phoneMode READ phoneMode CONSTANT)
     Q_PROPERTY(UpdateStatus updateStatus READ updateStatus NOTIFY updateStatusChanged)
 
     enum OptionIndex {
@@ -42,6 +43,7 @@ public:
 
     static const QString commitNumber();
     bool isDeveloperMode() const;
+    bool phoneMode() const;
     UpdateStatus updateStatus() const;
 
     Q_INVOKABLE void selfUpdate();
@@ -66,6 +68,8 @@ private:
     void initFonts();
     void initGUI();
 
+    static bool detectPhoneMode();
+
     void setUpdateStatus(UpdateStatus newUpdateStatus);
 
     ApplicationUpdater m_updater;
@@ -75,6 +79,7 @@ private:
     QQmlApplicationEngine m_engine;
 
     bool m_isDeveloperMode;
+    bool m_phoneMode;
     UpdateStatus m_updateStatus;
 };
 

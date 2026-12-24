@@ -8,6 +8,7 @@
 #include <QTranslator>
 #include <QQmlContext>
 #include <QQuickWindow>
+#include <QScreen>
 #include <QFontDatabase>
 #include <QLoggingCategory>
 #include <QCommandLineParser>
@@ -27,6 +28,7 @@ Application::Application(int &argc, char **argv):
     QtSingleApplication(QStringLiteral(APP_NAME), argc, argv),
     m_updateRegistry(globalPrefs->checkApplicationUpdates() ? QStringLiteral("https://update.flipperzero.one/qFlipper/directory.json") : QString()),
     m_isDeveloperMode(QGuiApplication::queryKeyboardModifiers() & Qt::KeyboardModifier::AltModifier),
+    m_phoneMode(detectPhoneMode()),
     m_updateStatus(UpdateStatus::NoUpdates)
 {
     if(isRunning()) {
@@ -53,6 +55,10 @@ Application::Application(int &argc, char **argv):
     if(m_isDeveloperMode) {
         qCCritical(LOG_APP) << "Developer mode is enabled! Please be careful.";
     }
+
+    if(m_phoneMode) {
+        qCInfo(LOG_APP) << "Phone mode is enabled: adapting the UI for a small screen.";
+    }
 }
 
 Application::~Application()
@@ -73,6 +79,31 @@ const QString Application::commitNumber()
 bool Application::isDeveloperMode() const
 {
     return m_isDeveloperMode;
+}
+
+bool Application::phoneMode() const
+{
+    return m_phoneMode;
+}
+
+bool Application::detectPhoneMode()
+{
+    const auto env = qEnvironmentVariable("QFLIPPER_PHONE_MODE");
+
+    if(env == QStringLiteral("1")) {
+        return true;
+    } else if(env == QStringLiteral("0")) {
+        return false;
+    }
+
+    const auto screen = QGuiApplication::primaryScreen();
+
+    if(!screen) {
+        return false;
+    }
+
+    const auto availableSize = screen->availableGeometry().size();
+    return availableSize.width() < 900 || availableSize.height() < 600;
 }
 
 Application::UpdateStatus Application::updateStatus() const

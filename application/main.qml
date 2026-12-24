@@ -8,47 +8,78 @@ import "components"
 Window {
     id: root
     visible: true
-    flags: Qt.Window | Qt.FramelessWindowHint | Qt.NoDropShadowWindowHint
+
+    readonly property bool phoneMode: App.phoneMode
+
+    flags: root.phoneMode ? Qt.Window :
+                            Qt.Window | Qt.FramelessWindowHint | Qt.NoDropShadowWindowHint
     title: Qt.application.displayName
 
-    width: mainWindow.baseWidth + mainWindow.shadowSize * 2
-    height: mainWindow.baseHeight + mainWindow.shadowSize * 2
+    width: root.phoneMode ? Screen.desktopAvailableWidth :
+                            mainWindow.baseWidth + mainWindow.shadowSize * 2
+    height: root.phoneMode ? Screen.desktopAvailableHeight :
+                             mainWindow.baseHeight + mainWindow.shadowSize * 2
 
-    minimumWidth: mainWindow.baseWidth + mainWindow.shadowSize * 2
-    minimumHeight: mainWindow.baseHeight + mainWindow.shadowSize * 2
+    // QWINDOWSIZE_MAX: leave min/max unconstrained in phone mode
+    minimumWidth: root.phoneMode ? 0 : mainWindow.baseWidth + mainWindow.shadowSize * 2
+    minimumHeight: root.phoneMode ? 0 : mainWindow.baseHeight + mainWindow.shadowSize * 2
 
-    maximumWidth: minimumWidth
-    maximumHeight: minimumHeight
+    maximumWidth: root.phoneMode ? 16777215 : minimumWidth
+    maximumHeight: root.phoneMode ? 16777215 : minimumHeight
 
-    color: "transparent"
+    color: root.phoneMode ? "black" : "transparent"
 
     MainWindow {
         id: mainWindow
 
         onExpandStarted: {
+            if(root.phoneMode) {
+                return;
+            }
+
             root.maximumHeight = baseHeight + logHeight + shadowSize * 2;
             root.height = root.maximumHeight;
         }
 
         onExpandFinished: {
+            if(root.phoneMode) {
+                return;
+            }
+
             root.minimumHeight = root.maximumHeight;
         }
 
         onCollapseStarted: {
+            if(root.phoneMode) {
+                return;
+            }
+
             root.minimumHeight = baseHeight + shadowSize * 2;
         }
 
         onCollapseFinished: {
+            if(root.phoneMode) {
+                return;
+            }
+
             root.height = root.minimumHeight;
             root.maximumHeight = root.minimumHeight;
         }
 
         onResizeStarted: {
+            if(root.phoneMode) {
+                return;
+            }
+
             root.maximumHeight = root.Screen.height - root.y;
             root.height = root.maximumHeight;
         }
 
         onResizeFinished: {
+            if(root.phoneMode) {
+                return;
+            }
+
             root.height = mainWindow.height + mainWindow.shadowSize * 2;
             root.maximumHeight = root.height;
             root.minimumHeight = root.height;

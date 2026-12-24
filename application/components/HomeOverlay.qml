@@ -32,19 +32,19 @@ AbstractOverlay {
 
     MessageDialog {
         id: messageDialog
-        parent: backgroundRect
+        parent: overlay.Overlay.overlay
         radius: backgroundRect.radius
     }
 
     ConfirmationDialog {
         id: confirmationDialog
-        parent: backgroundRect
+        parent: overlay.Overlay.overlay
         radius: backgroundRect.radius
     }
 
     ProgressDialog {
         id: progressDialog
-        parent: backgroundRect
+        parent: overlay.Overlay.overlay
         radius: backgroundRect.radius
 
         title: qsTr("Please wait")
@@ -63,13 +63,13 @@ AbstractOverlay {
 
     ChangelogDialog {
         id: changelogDialog
-        parent: backgroundRect
+        parent: overlay.Overlay.overlay
         radius: backgroundRect.radius
     }
 
     SDWarningDialog {
         id: sdWarningDialog
-        parent: backgroundRect
+        parent: overlay.Overlay.overlay
         radius: backgroundRect.radius
         onRejected: Backend.refreshStorageInfo()
         onAccepted: {

@@ -81,7 +81,10 @@ mkDerivation {
       cp qFlipper.app/Contents/MacOS/qFlipper $out/bin
     ''
   ) + ''
-    cp qFlipperTool $out/bin
+    cp qFlipper-cli $out/bin
+
+    mkdir -p $out/lib/qFlipper/plugins
+    cp plugins/libflipperproto0.so $out/lib/qFlipper/plugins
 
     mkdir -p $out/share/applications
     cp installer-assets/appimage/qFlipper.desktop $out/share/applications
